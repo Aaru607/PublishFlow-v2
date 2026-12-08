@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
 import { setUser } from "../store/userSlice";
+import { base as apiUrl } from "../lib/api";
 
 const useAuthHydration = () => {
   const dispatch = useDispatch();
-  const apiUrl = import.meta.env.VITE_API_URL;
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {

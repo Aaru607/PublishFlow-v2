@@ -1,6 +1,7 @@
 const express = require('express');
 const jwt = require('jsonwebtoken');
 const platform = require('../services/platform');
+const store = require('../store');
 const { HttpError } = require('../httpError');
 const { rateLimit, requireAuth, optionalAuth, requireRoles } = require('../middleware/guards');
 
@@ -35,7 +36,7 @@ function clearToken(res) {
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
 router.get('/health', (_req, res) => {
-  res.json({ ok: true, service: 'publishflow', driver: process.env.DATA_DRIVER || 'memory' });
+  res.json({ ok: true, service: 'publishflow', driver: store.driver || 'memory' });
 });
 
 router.post('/register', authLimit, wrap(async (req, res) => {

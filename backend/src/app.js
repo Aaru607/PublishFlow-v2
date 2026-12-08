@@ -44,7 +44,41 @@ function createApp() {
   return app;
 }
 
+function ensureCatalog() {
+  if (store.listBooks().some((book) => book.status === 'published')) return;
+  const categories = store.listCategories();
+  const categoryId = (name) => categories.find((category) => category.name === name)?.id || categories[0]?.id || null;
+  const samples = [
+    ['The Paper Season', 'A novel', 'Leela Narayan', '9780000000001', 'A debut novel set inside a publishing house.', 'Fiction', 49900, 40],
+    ['Ledger of Leaves', 'Essays on making books', 'Arun Deshpande', '9780000000002', 'Essays on editing, printing, and the work of keeping a backlist.', 'Nonfiction', 65000, 28],
+    ['Pressroom Psalms', 'Poems', 'Meera Iyer', '9780000000003', 'Short poems written from a night shift in a print room.', 'Poetry', 29900, 36],
+    ['A Short History of Type', 'A field guide', 'Kabir Menon', '9780000000004', 'A concise guide to type, paper, and the marks books carry.', 'Academic', 79900, 18],
+    ['The Harbor School', 'A story for young readers', 'Nila Joseph', '9780000000005', 'A school by the water learns how a book is made.', 'Children', 34900, 52],
+  ];
+  for (const [title, subtitle, authorName, isbn, description, category, pricePaise, stock] of samples) {
+    store.createBook({
+      title,
+      subtitle,
+      authorName,
+      authorUserId: null,
+      isbn,
+      description,
+      categoryId: categoryId(category),
+      language: 'English',
+      publisher: 'PublishFlow',
+      coverUrl: '',
+      pricePaise,
+      stock,
+      publicationDate: '2026-01-15',
+      status: 'published',
+      manuscriptId: null,
+    });
+  }
+}
+
 async function bootstrap() {
+  await store.ready();
+  ensureCatalog();
   if (process.env.SEED_DEMO !== 'true') return;
   if (!process.env.DEMO_PASSWORD || process.env.DEMO_PASSWORD.length < 8) {
     console.warn('SEED_DEMO is set, but DEMO_PASSWORD must be at least 8 characters. Demo accounts were not created.');

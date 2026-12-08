@@ -30,6 +30,9 @@ function blank() {
 
 let data = blank();
 let inTx = false;
+let mongoCollection = null;
+let driverName = 'memory';
+let writeChain = Promise.resolve();
 
 function storePath() {
   return process.env.STORE_PATH || path.join(__dirname, '../../data/dev-store.json');
@@ -41,10 +44,37 @@ function clone(value) {
 
 function save() {
   if (inTx) return;
+  if (mongoCollection) {
+    const snapshot = JSON.parse(JSON.stringify(data));
+    writeChain = writeChain
+      .then(() => mongoCollection.updateOne(
+        { _id: 'state' },
+        { $set: { data: snapshot, updatedAt: new Date() } },
+        { upsert: true },
+      ))
+      .catch((error) => console.error('Mongo save failed', error));
+    return;
+  }
   const target = storePath();
   if (target === ':memory') return;
   fs.mkdirSync(path.dirname(target), { recursive: true });
   fs.writeFileSync(target, JSON.stringify(data));
+}
+
+async function ready() {
+  const uri = process.env.MONGODB_URI;
+  if (!uri || mongoCollection) return;
+  const { MongoClient } = require('mongodb');
+  const client = new MongoClient(uri);
+  await client.connect();
+  mongoCollection = client.db(process.env.MONGODB_DB || 'publishflow').collection('publishflow_state');
+  driverName = 'mongo';
+  const existing = await mongoCollection.findOne({ _id: 'state' });
+  if (existing?.data) data = { ...blank(), ...existing.data };
+  if (!data.categories.length) {
+    seedCategories();
+    save();
+  }
 }
 
 function seedCategories() {
@@ -441,7 +471,8 @@ function updateSettings(patch) {
 load();
 
 module.exports = {
-  driver: 'memory',
+  get driver() { return driverName; },
+  ready,
   reset,
   transaction,
   createUser,

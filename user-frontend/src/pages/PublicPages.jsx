@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { api, inr } from '../lib/api';
+import { catalogBooks, catalogCategories, offlineCatalog } from '../data/catalog';
 import { setUser } from '../store/userSlice';
 import { Banner, Empty } from '../components/ui';
 
@@ -18,7 +19,9 @@ export function Landing() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    api('/books?limit=4').then((data) => setBooks(data.items || [])).catch((err) => setError(err.message));
+    api('/books?limit=4')
+      .then((data) => setBooks(Array.isArray(data.items) ? data.items : catalogBooks.slice(0, 4)))
+      .catch(() => setBooks(catalogBooks.slice(0, 4)));
   }, []);
 
   return (
@@ -67,7 +70,9 @@ export function Catalog() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    api('/categories').then((data) => setCategories(data.categories || [])).catch((err) => setError(err.message));
+    api('/categories')
+      .then((data) => setCategories(Array.isArray(data.categories) ? data.categories : catalogCategories))
+      .catch(() => setCategories(catalogCategories));
   }, []);
 
   useEffect(() => {
@@ -76,8 +81,18 @@ export function Catalog() {
     if (query) params.set('q', query);
     if (categoryId) params.set('categoryId', categoryId);
     api(`/books?${params.toString()}`)
-      .then((data) => setBooks(data.items || []))
-      .catch((err) => setError(err.message))
+      .then((data) => {
+        if (!Array.isArray(data.items)) {
+          setCategories(catalogCategories);
+          setBooks(offlineCatalog(query, categoryId));
+          return;
+        }
+        setBooks(data.items);
+      })
+      .catch(() => {
+        setCategories(catalogCategories);
+        setBooks(offlineCatalog(query, categoryId));
+      })
       .finally(() => setLoading(false));
   }, [query, categoryId]);
 
@@ -119,7 +134,11 @@ export function BookDetail() {
   const [message, setMessage] = useState('');
 
   useEffect(() => {
-    api(`/books/${id}`).then(setBook).catch((err) => setError(err.message));
+    api(`/books/${id}`).then(setBook).catch(() => {
+      const sample = catalogBooks.find((item) => item.id === id);
+      if (sample) setBook(sample);
+      else setError('That book is not in the catalog.');
+    });
   }, [id]);
 
   const add = async (event) => {
