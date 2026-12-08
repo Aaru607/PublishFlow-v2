@@ -1,9 +1,9 @@
 [build]
-builder = "RAILPACK"
-buildCommand = "npm ci --prefix backend"
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile"
 
 [deploy]
-startCommand = "node backend/src/index.js"
+startCommand = "node src/index.js"
 healthcheckPath = "/health"
 healthcheckTimeout = 30
 restartPolicyType = "ON_FAILURE"

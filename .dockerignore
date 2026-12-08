@@ -1,0 +1,7 @@
+.git
+**/node_modules
+**/.env
+user-frontend
+admin-frontend
+backend/data
+*.md
