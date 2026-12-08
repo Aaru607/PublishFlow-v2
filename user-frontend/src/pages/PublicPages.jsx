@@ -150,7 +150,7 @@ export function BookDetail() {
       setMessage('Added to cart.');
       navigate('/cart');
     } catch (err) {
-      setError(err.status === 401 ? 'Sign in as a customer to add books.' : err.message);
+      setError(err.status === 401 ? 'Sign in as a customer to add books.' : (err.message === 'Failed to fetch' ? 'The shop could not reach the server. Try again in a moment.' : err.message));
     }
   };
 

@@ -1,5 +1,5 @@
 export default async function handler(req, res) {
-  const target = process.env.API_URL || process.env.RAILWAY_URL;
+  const target = process.env.API_URL || process.env.RAILWAY_URL || 'https://publishflow-v2-production.up.railway.app';
   if (!target) {
     res.status(503).json({ message: 'API_URL is not set' });
     return;

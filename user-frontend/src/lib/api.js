@@ -1,4 +1,7 @@
-export const base = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:5000' : '/api');
+const configured = import.meta.env.VITE_API_URL;
+export const base = import.meta.env.DEV
+  ? (configured || 'http://localhost:5000')
+  : '/api';
 
 export async function api(path, options = {}) {
   const response = await fetch(`${base}${path}`, {
