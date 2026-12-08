@@ -14,19 +14,21 @@ function setToken(res, user) {
     process.env.JWT_SECRET,
     { expiresIn: '7d' },
   );
+  const production = process.env.NODE_ENV === 'production';
   res.cookie('token', token, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'strict',
+    secure: production,
+    sameSite: production ? 'none' : 'strict',
     maxAge: 7 * 24 * 60 * 60 * 1000,
   });
 }
 
 function clearToken(res) {
+  const production = process.env.NODE_ENV === 'production';
   res.clearCookie('token', {
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'strict',
+    secure: production,
+    sameSite: production ? 'none' : 'strict',
   });
 }
 

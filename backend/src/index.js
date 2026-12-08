@@ -7,8 +7,8 @@ if (require.main === module) {
   const port = process.env.PORT || 5000;
   bootstrap()
     .then(() => {
-      app.listen(port, () => {
-        console.log(`PublishFlow API listening on http://localhost:${port}`);
+      app.listen(port, '0.0.0.0', () => {
+        console.log(`PublishFlow API listening on http://0.0.0.0:${port}`);
       });
     })
     .catch((error) => {
