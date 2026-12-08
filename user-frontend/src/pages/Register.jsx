@@ -50,7 +50,7 @@ const Register = () => {
       } else {
         setError(data.message || "Registration failed");
       }
-    } catch (err) {
+    } catch {
       setError("Server error. Please try again later.");
     }
   };

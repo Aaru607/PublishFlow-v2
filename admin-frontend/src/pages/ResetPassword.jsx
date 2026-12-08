@@ -30,7 +30,7 @@ const ResetPassword = () => {
       setTimeout(() => {
         navigate("/");
       }, 2000);
-    } catch (err) {
+    } catch {
       setMessage("Error resetting password");
     }
   };

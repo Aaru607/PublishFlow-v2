@@ -1,6 +1,11 @@
 # Ignore environment files
+.env
 frontend/.env
 backend/.env
+user-frontend/.env
+admin-frontend/.env
+backend/data/
+backend/uploads/
 
 # Node modules
 node_modules/

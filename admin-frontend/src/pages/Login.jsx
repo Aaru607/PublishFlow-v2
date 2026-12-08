@@ -13,7 +13,7 @@ const LoginAdmin = () => {
   const dispatch = useDispatch();
 
 
-  const handleForgotPasswrod = async (e) =>{
+  const handleForgotPasswrod = async () =>{
     navigate('/admin/forgot-password')
 
   }

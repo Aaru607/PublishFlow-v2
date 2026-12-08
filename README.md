@@ -1,169 +1,69 @@
-# BookWebStore - Version 2
+# PublishFlow
 
-BookWebStore is a full-stack online bookstore application. Version 2 is organized as three separate applications: a customer-facing React frontend, an admin React frontend, and an Express backend API.
+Empowering authors. Simplifying publishing.
 
-## Features
+PublishFlow is a publishing desk for manuscript review, book inventory, customer orders, royalty accounting, and author payouts. It is the next product built on the BookWebStore v2 codebase (customer app, admin app, and Express API). The original ISC license declaration in `backend/package.json` is unchanged. There was no separate LICENSE file in the repository.
 
-- Customer registration and login
-- Browse books and filter books by genre
-- Add books to a shopping cart
-- Checkout and Razorpay payment integration
-- Order tracking page
-- Admin registration and login
-- Admin dashboard for adding and managing books
-- JWT-based authentication with HTTP-only cookies
-- Supabase database integration
-- Redis connection for server-side caching and session-related data
-- Light and dark theme state managed with Redux Toolkit
+## Applications
 
-## Project Structure
+- `user-frontend` — public catalog, customer checkout, and the author studio (`http://localhost:5173`)
+- `admin-frontend` — editor and finance desks (`http://localhost:5174`)
+- `backend` — API on `http://localhost:5000`
 
-```text
-BookWebStore/
-|-- backend/          Express API, authentication, books, cart, and admin routes
-|-- user-frontend/    Customer storefront built with React and Vite
-|-- admin-frontend/   Admin dashboard built with React and Vite
-`-- README.md
-```
+Read `PROJECT_ARCHITECTURE.md`, `IMPLEMENTATION_PLAN.md`, `DATABASE_DESIGN.md`, and `API_DOCUMENTATION.md` for the audit and the current design.
 
-## Technology Stack
+## Run it locally
 
-### Frontend
-
-- React 18
-- Vite
-- React Router
-- Redux Toolkit and React Redux
-- Tailwind CSS
-- Styled Components
-- Lucide React icons
-
-### Backend
-
-- Node.js
-- Express 5
-- Supabase
-- Redis
-- PostgreSQL client support
-- JSON Web Tokens
-- bcrypt
-- cookie-parser and CORS
-
-## Prerequisites
-
-- Node.js 18 or newer
-- npm
-- A Supabase project
-- A Redis instance
-- Razorpay credentials for payment checkout
-
-## Installation
-
-Clone the repository and install dependencies in each application:
+Node.js 18 or newer.
 
 ```bash
-git clone <repository-url>
-cd BookWebStore
-
-cd backend
-npm install
-
-cd ../user-frontend
-npm install
-
-cd ../admin-frontend
-npm install
+cd backend && npm install
+cd ../user-frontend && npm install
+cd ../admin-frontend && npm install
 ```
 
-## Environment Variables
-
-Create a `.env` file inside `backend/`:
-
-```env
-PORT=5000
-NODE_ENV=development
-JWT_SECRET=replace_with_a_long_random_secret
-REDIS_URL=redis://localhost:6379
-SUPABASE_URL=https://your-project.supabase.co
-SUPABASE_ANON_KEY=your_supabase_anon_key
-SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
-
-# Nodemailer email credentials
-EMAIL_USER=your_email@example.com
-EMAIL_PASS=your_email_password_or_app_password
-
-```
-
-Create `.env` files in both `user-frontend/` and `admin-frontend/`:
-
-```env
-VITE_API_URL=http://localhost:5000
-```
-
-Add the Razorpay key to `user-frontend/.env`:
-
-```env
-VITE_RAZORPAY_KEY=your_razorpay_key_id
-```
-
-Never commit `.env` files or expose the Supabase service-role key in either frontend.
-
-## Running The Project
-
-Open three terminals from the project root.
-
-### 1. Start the backend
+Create `backend/.env` from `backend/.env.example`. The API runs without Supabase or Razorpay. It keeps data in `backend/data/dev-store.json`.
 
 ```bash
-cd backend
-npm start
+cd backend && npm start
+cd user-frontend && npm run dev
+cd admin-frontend && npm run dev
 ```
 
-The API runs at `http://localhost:5000` by default.
+Local Vite servers proxy `/api` to `http://localhost:5000` (`VITE_API_URL=/api` in `.env.development`), so the session cookie stays on the app origin. A production build calls `http://localhost:5000` unless `VITE_API_URL` is set. Do not commit secret `.env` files.
 
-### 2. Start the user frontend
+### Demo accounts
+
+Set `SEED_DEMO=true` and a `DEMO_PASSWORD` of at least 8 characters, then start the API once. It creates:
+
+| Email | Role |
+| --- | --- |
+| ada@publishflow.local | super admin |
+| mira@publishflow.local | admin |
+| ravi@publishflow.local | finance |
+| leela@publishflow.local | author |
+| kabir@publishflow.local | customer |
+
+You can also register a customer or author from the storefront. Staff accounts are created by a super admin.
+
+## Payments
+
+- With `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`, checkout creates a Razorpay order and the API verifies the signature and the payment resource.
+- With `PAYMENT_MODE=test` and no keys, checkout can record a payment explicitly marked `test`. That is not a live charge.
+- Finance can record a manual payment with a reference.
+
+`POST /confirm-payment` no longer accepts a success flag from the browser.
+
+## Royalty math
+
+Amounts are integer paise. A ₹500 book, 100 copies, and a 15% agreement (1500 basis points) posts ₹50,000 gross and ₹7,500 royalty. Refunds add a reversing ledger row and do not edit the original sale.
+
+## Tests
 
 ```bash
-cd user-frontend
-npm run dev
+cd backend && npm test
 ```
 
-Vite normally serves the customer application at `http://localhost:5173`.
+## Production notes
 
-### 3. Start the admin frontend
-
-```bash
-cd admin-frontend
-npm run dev
-```
-
-Vite normally serves the admin application at `http://localhost:5174` when the user frontend is already using port 5173.
-
-## Available Scripts
-
-Both frontend applications provide:
-
-```bash
-npm run dev       # Start the Vite development server
-npm run build     # Create a production build
-npm run lint      # Run ESLint
-npm run preview   # Preview the production build
-```
-
-The backend provides:
-
-```bash
-npm start         # Start the API with Nodemon
-```
-
-## Production Notes
-
-- Set `NODE_ENV=production` before deploying the backend.
-- Use a strong, unique `JWT_SECRET`.
-- Configure the production frontend URLs in the backend CORS settings.
-- Store all secrets in the deployment platform's environment configuration.
-- Build each frontend with `npm run build` and serve the generated `dist/` directory.
-
-## Version 2
-
-This README documents the Version 2 structure of BookWebStore, including the separated user and admin applications, the Express API, authentication, cart and checkout flow, and the Supabase and Redis integrations.
+Apply `backend/sql/001_publishflow.sql` before using Supabase for the new tables. Set a long `JWT_SECRET` and `BANK_ENCRYPTION_KEY`. Keep `PAYMENT_MODE` off `test` when real keys are in use. Set `USER_URL` and `ADMIN_URL` to the deployed frontends. Build each frontend with `npm run build`.

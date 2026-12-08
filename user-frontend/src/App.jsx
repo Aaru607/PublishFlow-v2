@@ -1,87 +1,56 @@
-import "./App.css";
-import { BrowserRouter as Router, Route, Routes, Outlet } from "react-router-dom";
-import { useSelector } from "react-redux";
-import { ThemeProvider } from "styled-components"; // 1. Added ThemeProvider import
+import { useEffect } from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import useAuthHydration from './services/authServices';
+import Shell from './components/Shell';
+import { BookDetail, Catalog, Landing, Login, Register } from './pages/PublicPages';
+import { Cart, Checkout, OrderDetail, Orders } from './pages/ShopPages';
+import { AuthorHome, AuthorProfile, ManuscriptDetail, Manuscripts, Notifications, Payouts, Portfolio, Royalties, Sales } from './pages/AuthorPages';
+import './styles/publishflow.css';
 
-import { GlobalStyle } from "./GlobalStyle";
-import Navbar from "./components/Navbar";
-import './global.css';
-
-// Route Guards
-import ProtectedRoutes from "./services/ProtectedRoutes";
-import PublicRoutes from "./services/PublicRoutes";
-
-// Pages
-import Home from "./pages/Home";
-import Register from "./pages/Register";
-import Login from "./pages/Login";
-import Category from "./pages/Category";
-import Books from './pages/Books';
-import BookItems from "./pages/BookItems";
-import Cart from './pages/Cart';
-import CheckOut from "./pages/CheckOut";
-
-// 2. Added the theme definitions
-const darkTheme = {
-  background: "#0F1C3F",
-  text: "#ffffff",
-  textSecondary: "#E0E0E0"
-};
-
-const lightTheme = {
-  background: "#ffffff",
-  text: "#000000",
-  textSecondary: "#373737"
-};
-
-const NavbarLayout = () => (
-  <div className="main-container ">
-    <div className="nav-container w-full"> {/* Fixed the 'nav-g-container' typo */}
-      <Navbar />
-    </div>
-    <div className="w-[100vw]">
-      <Outlet />
-    </div>
-  </div>
-);
-
-function App() {
-  // 3. Get theme state from Redux
-  const themeMode = useSelector((state) => state.theme?.theme);
-  const currentTheme = themeMode === 'dark' ? darkTheme : lightTheme;
-
-  const { isLoading } = useAuthHydration();
-
-  if (isLoading) {
-    return <div className="loading-screen">Check Authentication...</div>
-  }
-
-  return (
-    // 4. Wrapped EVERYTHING inside ThemeProvider so GlobalStyle can see the variables
-    <ThemeProvider theme={currentTheme}>
-      <GlobalStyle />
-      <Router>
-        <Routes>
-          <Route element={<NavbarLayout />}>
-            <Route element={<ProtectedRoutes />}>
-              <Route path="/" element={<Home />} />
-              <Route path="/category" element={<Category />} />
-              <Route path="/books" element={<Books />} />
-              <Route path="/:title" element={<BookItems />} />
-              <Route path="/cart" element={<Cart />} />
-              <Route path="/checkout" element={<CheckOut />} />
-            </Route>
-          </Route>
-
-          <Route element={<PublicRoutes />}>
-            <Route path="/login" element={<Login />} />
-            <Route path="/register" element={<Register />} />
-          </Route>
-        </Routes>
-      </Router>
-    </ThemeProvider>
-  );
+function Guarded({ roles, children }) {
+  const { user, role } = useSelector((state) => state.user);
+  const normalized = role === 'user' ? 'customer' : role;
+  if (!user) return <Navigate to="/login" replace />;
+  if (roles && !roles.includes(normalized)) return <Navigate to="/" replace />;
+  return children;
 }
 
-export default App;
+export default function App() {
+  const theme = useSelector((state) => state.theme.theme);
+  const { isLoading } = useAuthHydration();
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme || 'light';
+  }, [theme]);
+
+  if (isLoading) return <p className="main">Checking your session…</p>;
+
+  return (
+    <BrowserRouter>
+      <Shell>
+        <Routes>
+          <Route path="/" element={<Landing />} />
+          <Route path="/catalog" element={<Catalog />} />
+          <Route path="/books/:id" element={<BookDetail />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/cart" element={<Guarded roles={['customer', 'author']}><Cart /></Guarded>} />
+          <Route path="/checkout" element={<Guarded roles={['customer', 'author']}><Checkout /></Guarded>} />
+          <Route path="/orders" element={<Guarded roles={['customer', 'author']}><Orders /></Guarded>} />
+          <Route path="/orders/:id" element={<Guarded roles={['customer', 'author']}><OrderDetail /></Guarded>} />
+          <Route path="/author" element={<Guarded roles={['author']}><AuthorHome /></Guarded>} />
+          <Route path="/author/profile" element={<Guarded roles={['author']}><AuthorProfile /></Guarded>} />
+          <Route path="/author/manuscripts" element={<Guarded roles={['author']}><Manuscripts /></Guarded>} />
+          <Route path="/author/manuscripts/:id" element={<Guarded roles={['author']}><ManuscriptDetail /></Guarded>} />
+          <Route path="/author/books" element={<Guarded roles={['author']}><Portfolio /></Guarded>} />
+          <Route path="/author/sales" element={<Guarded roles={['author']}><Sales /></Guarded>} />
+          <Route path="/author/royalties" element={<Guarded roles={['author']}><Royalties /></Guarded>} />
+          <Route path="/author/payouts" element={<Guarded roles={['author']}><Payouts /></Guarded>} />
+          <Route path="/author/notifications" element={<Guarded roles={['author']}><Notifications /></Guarded>} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Shell>
+    </BrowserRouter>
+  );
+}

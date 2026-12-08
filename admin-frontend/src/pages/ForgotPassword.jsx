@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import '../styles/auth.css'
 
 const ForgotPassword = () =>{
@@ -6,18 +5,17 @@ const ForgotPassword = () =>{
     const onSubmitHandle = async (e) =>{
       e.preventDefault();
       const email = e.target.email.value;
-      console.log(email)
         try{
-            const res = await fetch(`${import.meta.env.VITE_API_URL}/admin/forgot-password`,{
+            const response = await fetch(`${import.meta.env.VITE_API_URL}/admin/forgot-password`,{
               method:"POST",
               headers:{
                 'Content-Type':'application/json'
               },
               body:JSON.stringify({email})
             });
-
-        }catch(e){
-
+            if (!response.ok) throw new Error('request failed');
+        }catch {
+            return;
         }
     }
 

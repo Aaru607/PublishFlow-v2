@@ -3,7 +3,7 @@ exports.addBook = async ({title, author, priceFloat, description, cover_url}) =>
     try {
         console.log("Model: Attempting to insert...", title);
 
-        const {data,error} = await supabase
+        const {data,error} = await supabaseServiceRole
         .from("books")
         .insert({
             title:title,

@@ -1,32 +1,20 @@
-require("dotenv").config();
-const express = require("express");
-const cors = require("cors");
+require('dotenv').config();
+const { createApp, bootstrap } = require('./app');
 
-const cookieParser = require("cookie-parser");
-const authMiddleware = require("./middleware/authMiddleware")
+const app = createApp();
 
-const app = express();
+if (require.main === module) {
+  const port = process.env.PORT || 5000;
+  bootstrap()
+    .then(() => {
+      app.listen(port, () => {
+        console.log(`PublishFlow API listening on http://localhost:${port}`);
+      });
+    })
+    .catch((error) => {
+      console.error(error);
+      process.exit(1);
+    });
+}
 
-
-// Middleware
-app.use(express.json());
-app.use(cookieParser());
-app.use(cors({
-  origin: [process.env.USER_URL,process.env.ADMIN_URL], // user and admin frontends
-  credentials: true
-}));
-
-
-app.get("/auth", authMiddleware, (req, res) => {
-   res.json({ message: "Token valid", user: req.user.username }); 
-});
-// Routes (auth will be added later)
-app.use(require("./routes/authRoutes"));
-app.use(require("./routes/booksRoutes"));
-app.use(require("./routes/cartRoutes"))
-app.use(require("./routes/AdminRoutes"));
-
-
-// Start server
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
+module.exports = app;

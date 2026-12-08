@@ -34,7 +34,7 @@ const useAuthHydration = () => {
     };
 
     checkAuth();
-  }, []);
+  }, [apiUrl, dispatch]);
 
   return { isLoading };
 };
