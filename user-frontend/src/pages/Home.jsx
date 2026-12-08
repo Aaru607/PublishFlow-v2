@@ -24,7 +24,7 @@ function Home() {
         <div className="flex banner-container w-full">
           {/* Text overlay */}
           <div className="banner-text-container">
-            <h1>Welcome to BookWebStore</h1>
+            <h1>Welcome to PublishFlow</h1>
             <p>Browse and discover your favorite books.</p>
           </div>
           {/* Banner image */}

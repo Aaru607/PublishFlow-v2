@@ -1,10 +1,10 @@
 # PublishFlow architecture
 
-PublishFlow replaces the BookWebStore v2 product surface while keeping its three-application layout. The original repository is ISC-licensed in `backend/package.json` and had no separate LICENSE file. This document records what was here and how the publishing platform is structured now.
+PublishFlow is a publishing platform with the same three-application layout. The repository is ISC-licensed in `backend/package.json` and had no separate LICENSE file. This document records how the publishing platform is structured.
 
 ## What the repository was
 
-BookWebStore v2 was three apps:
+The original apps were:
 
 - `user-frontend`: React 18, Vite, Redux Toolkit, React Router, Tailwind, styled-components. Customer home, catalog, cart, Razorpay checkout, and order tracking. Almost every page required a login cookie.
 - `admin-frontend`: the same stack on port 5174. Admin login, password reset, a user list, and book create/list screens.

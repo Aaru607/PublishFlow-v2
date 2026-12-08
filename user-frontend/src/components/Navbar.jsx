@@ -33,7 +33,7 @@ const NavBar = () => {
     <nav className={`navbar ${theme}`}>
       <div className="navbar-container">
         <div className="navbar-logo">
-          <Link to="/" onClick={() => setMenuOpen(false)}>BookWebStore</Link>
+          <Link to="/" onClick={() => setMenuOpen(false)}>PublishFlow</Link>
         </div>
 
         <div className="nav-content">

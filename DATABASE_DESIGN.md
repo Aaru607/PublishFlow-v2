@@ -34,7 +34,7 @@ Monetary columns are integer paise. Timestamps are ISO-8601 strings in the file 
 
 ## Compatibility
 
-Existing BookWebStore `users.role` values of `user` are treated as customers. Existing `books.price` can be copied into `price_paise` with `round(price * 100)` when you apply the SQL by hand. New PublishFlow rows always write `price_paise` and do not use floats.
+Older `users.role` values of `user` are treated as customers. Existing `books.price` can be copied into `price_paise` with `round(price * 100)` when you apply the SQL by hand. New PublishFlow rows always write `price_paise` and do not use floats.
 
 ## Transactions
 

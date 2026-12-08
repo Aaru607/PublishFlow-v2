@@ -2,7 +2,7 @@
 
 Empowering authors. Simplifying publishing.
 
-PublishFlow is a publishing desk for manuscript review, book inventory, customer orders, royalty accounting, and author payouts. It is the next product built on the BookWebStore v2 codebase (customer app, admin app, and Express API). The original ISC license declaration in `backend/package.json` is unchanged. There was no separate LICENSE file in the repository.
+PublishFlow is a publishing desk for manuscript review, book inventory, customer orders, royalty accounting, and author payouts. The customer app, admin app, and Express API share one session and one ledger. The ISC license declaration in `backend/package.json` is unchanged. There was no separate LICENSE file in the repository.
 
 ## Applications
 

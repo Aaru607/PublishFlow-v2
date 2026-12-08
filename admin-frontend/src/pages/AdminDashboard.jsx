@@ -5,7 +5,6 @@ import '../global.css';
 
 const usersList = [
     {userName : "Ashrith"},
-    {userName : "Gunnu"},
     {userName : "Bhanu"},
     {userName : "Ravi"},
     {userName : "Raghava"},
